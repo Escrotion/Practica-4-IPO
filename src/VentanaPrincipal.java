@@ -2,8 +2,20 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
+/**
+ * Ventana principal de la aplicación, con un menú de escritorio
+ * (Archivo, Operaciones, Idioma y Ayuda), la bandera del idioma activo y una
+ * imagen internacionalizada.
+ * <p>
+ * Toda la funcionalidad cuelga de esta única ventana: cada operación abre un
+ * diálogo nuevo. Se suscribe a {@link GestorIdiomas} para refrescar todos sus
+ * textos, la bandera y la imagen cuando se cambia de idioma, sin reiniciar.
+ */
 public class VentanaPrincipal extends JFrame {
+
+    /** Gestor de idiomas (textos e imágenes). */
     private final GestorIdiomas gi;
+    /** Gestor de transacciones (datos en memoria y persistencia). */
     private final GestorTransacciones gestor;
 
     private final JMenu mArchivo = new JMenu();
@@ -17,14 +29,23 @@ public class VentanaPrincipal extends JFrame {
     private final JMenuItem iSalir = new JMenuItem();
     private final JMenuItem iAcercaDe = new JMenuItem();
 
+    /** Bandera del idioma activo, situada a la derecha de la barra de menú. */
     private final JLabel lblBandera = new JLabel();
+    /** Imagen principal cuyo contenido cambia según el idioma. */
     private final JLabel lblImagen = new JLabel();
 
+    /**
+     * Construye la ventana, su menú y sus acciones, y se suscribe a los
+     * cambios de idioma.
+     *
+     * @param gi     gestor de idiomas
+     * @param gestor gestor de transacciones
+     */
     public VentanaPrincipal(GestorIdiomas gi, GestorTransacciones gestor) {
         this.gi = gi;
         this.gestor = gestor;
 
-        // Menú
+        // Barra de menú
         JMenuBar barra = new JMenuBar();
         mArchivo.add(iSalir);
         mOperaciones.add(iAlta);
@@ -44,7 +65,7 @@ public class VentanaPrincipal extends JFrame {
         lblImagen.setHorizontalAlignment(SwingConstants.CENTER);
         add(lblImagen, BorderLayout.CENTER);
 
-        // Acciones (las operaciones se conectan en el paso 5)
+        // Acciones: cada operación abre un diálogo nuevo
         iSalir.addActionListener(e -> salir());
         iAlta.addActionListener(e -> new DialogoAlta(this, gi, gestor).setVisible(true));
         iBaja.addActionListener(e -> new DialogoBaja(this, gi, gestor).setVisible(true));
@@ -68,7 +89,10 @@ public class VentanaPrincipal extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    /** Aplica el idioma activo a todos los textos, la bandera y la imagen. */
+    /**
+     * Aplica el idioma activo a todos los textos de la ventana, a la bandera,
+     * a la imagen principal y a los botones de los cuadros de diálogo estándar.
+     */
     private void refrescar() {
         setTitle(gi.t(Textos.TITULO_APP));
         mArchivo.setText(gi.t(Textos.MENU_ARCHIVO));
@@ -82,7 +106,7 @@ public class VentanaPrincipal extends JFrame {
         iSalir.setText(gi.t(Textos.SALIR));
         iAcercaDe.setText(gi.t(Textos.ACERCA_DE));
 
-        // Los botones de los JOptionPane también deben traducirse (rúbrica: 15%)
+        // Traduce los botones de los JOptionPane
         UIManager.put("OptionPane.okButtonText", gi.t(Textos.ACEPTAR));
         UIManager.put("OptionPane.cancelButtonText", gi.t(Textos.CANCELAR));
 
@@ -92,7 +116,10 @@ public class VentanaPrincipal extends JFrame {
         reconstruirMenuIdiomas();
     }
 
-    /** Un elemento por cada idioma presente en el fichero (dinámico). */
+    /**
+     * Reconstruye el menú Idioma con un elemento por cada idioma del fichero,
+     * marcando el activo. Es dinámico: refleja los idiomas que haya en el fichero.
+     */
     private void reconstruirMenuIdiomas() {
         mIdioma.removeAll();
         ButtonGroup grupo = new ButtonGroup();
@@ -106,18 +133,31 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
+    /**
+     * Escala un icono a un tamaño dado.
+     *
+     * @param icono icono original (puede ser {@code null})
+     * @param ancho ancho final en píxeles
+     * @param alto  alto final en píxeles
+     * @return el icono escalado, o {@code null} si el original era {@code null}
+     */
     private Icon escalar(ImageIcon icono, int ancho, int alto) {
         if (icono == null) return null;
         Image img = icono.getImage().getScaledInstance(ancho, alto, Image.SCALE_SMOOTH);
         return new ImageIcon(img);
     }
 
-    /** Ventana de error emergente, con título y botón traducidos. */
+    /**
+     * Muestra una ventana emergente de error con título y mensaje traducidos.
+     *
+     * @param codigo posición del mensaje de error en el fichero de idiomas
+     */
     public void mostrarError(int codigo) {
         JOptionPane.showMessageDialog(this, gi.t(codigo),
                 gi.t(Textos.TITULO_ERROR), JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Guarda los datos en el TSV (mostrando un error si falla) y cierra la aplicación. */
     private void salir() {
         try {
             gestor.guardar();

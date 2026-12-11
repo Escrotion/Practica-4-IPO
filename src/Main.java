@@ -1,9 +1,21 @@
 import javax.swing.*;
 import java.nio.file.*;
 
+/**
+ * Punto de entrada de la aplicación.
+ * <p>
+ * Busca el fichero de idiomas, el de datos y las imágenes <b>junto al .jar</b>
+ * (o en el directorio de trabajo si se ejecuta desde el IDE), carga los datos
+ * y muestra la ventana principal.
+ */
 public class Main {
 
-    // Carpeta donde está el .jar (o el directorio de trabajo si ejecutas desde IntelliJ)
+    /**
+     * Calcula la carpeta donde están el fichero de idiomas, el de datos y las imágenes.
+     *
+     * @return la carpeta que contiene el .jar; si no se ejecuta desde un .jar
+     *         (por ejemplo, desde IntelliJ), el directorio de trabajo
+     */
     private static Path carpetaBase() {
         try {
             Path ruta = Paths.get(Main.class.getProtectionDomain()
@@ -13,6 +25,12 @@ public class Main {
         return Paths.get("").toAbsolutePath();
     }
 
+    /**
+     * Arranca la aplicación: carga los idiomas, carga las transacciones del TSV
+     * y abre la ventana principal.
+     *
+     * @param args no se usan
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             Path base = carpetaBase();
@@ -21,6 +39,7 @@ public class Main {
             try {
                 gi.cargar(base.resolve("idiomas.txt"), base);
             } catch (Exception e) {
+                // Sin fichero de idiomas no hay textos traducibles: único mensaje fijo
                 JOptionPane.showMessageDialog(null, "idiomas.txt: " + e.getMessage(),
                         "Error", JOptionPane.ERROR_MESSAGE);
                 return;

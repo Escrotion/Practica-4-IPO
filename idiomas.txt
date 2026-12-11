@@ -1,4 +1,4 @@
-2
+3
 es
 25
 Español
@@ -28,7 +28,7 @@ Error al leer o escribir el archivo de datos.
 Operación completada
 2
 ./img/bandEs.png
-./img/isaac.jpg
+./img/fotoEs.png
 en
 25
 English
@@ -58,4 +58,34 @@ Error reading or writing the data file.
 Operation completed
 2
 ./img/bandEn.png
-./img/fotoEn.jpg
+./img/fotoEn.png
+fr
+25
+Français
+Gestion des transactions
+Fichier
+Opérations
+Langue
+Aide
+Ajout
+Suppression
+Consultation
+Modification
+Quitter
+Valider
+Annuler
+Identifiant de la transaction
+Date
+Montant
+Erreur
+À propos
+Une transaction avec cet identifiant existe déjà.
+Aucune transaction n'existe avec cet identifiant.
+Des champs obligatoires sont vides.
+La date n'est pas valide (utilisez aaaa-mm-jj).
+Le montant n'est pas un nombre valide.
+Erreur lors de la lecture ou de l'écriture du fichier de données.
+Opération terminée
+2
+./img/bandFr.jpg
+./img/fotoFr.png
